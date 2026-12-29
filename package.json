@@ -4,6 +4,7 @@
   "description": "PHOENIX WATCHES",
   "main": "server.js",
   "type": "module",
+  "engines": { "node": "18.x" },
   "scripts": {
     "start": "nodemon server.js",
     "dev": "concurrently \"nodemon server.js\" \"npx tailwindcss -i ./src/styles.css -o ./public/css/output.css --watch\""
