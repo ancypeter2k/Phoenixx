@@ -10,6 +10,7 @@ import flash from 'connect-flash';
 import morgan from 'morgan';
 import nocache from 'nocache';
 import passport from '../config/passport.js';
+import adminRoutes from '../routes/adminRoutes.js';
 
 dotenv.config();
 connectDB();
@@ -38,6 +39,8 @@ app.use(flash());
 app.use(passport.initialize());
 app.use(passport.session());
 
-app.get('*', (req, res) => res.send('OK - passport works'));
+app.use('/admin', adminRoutes);
+
+app.get('*', (req, res) => res.send('OK - adminRoutes loaded'));
 
 export default app;
