@@ -11,6 +11,7 @@ import morgan from 'morgan';
 import nocache from 'nocache';
 import passport from '../config/passport.js';
 import adminRoutes from '../routes/adminRoutes.js';
+import userRouter from '../routes/userRoutes.js';
 
 dotenv.config();
 connectDB();
@@ -40,7 +41,8 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 app.use('/admin', adminRoutes);
+app.use('/', userRouter);
 
-app.get('*', (req, res) => res.send('OK - adminRoutes loaded'));
+app.get('*', (req, res) => res.send('OK - userRoutes loaded'));
 
 export default app;
