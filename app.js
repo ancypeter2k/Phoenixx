@@ -1,6 +1,7 @@
 // // // // importing the required modules // // // //
 import express from 'express';
 import session from "express-session";
+import MongoStore from "connect-mongo";
 import expressLayouts from "express-ejs-layouts";
 import dotenv from 'dotenv';
 import path from "path";
@@ -48,11 +49,12 @@ app.set('layout', 'layouts/layout');
 app.use(nocache())
 
 // // // // session middleware // // // //
-app.use(session({                                                                            
-  secret:process.env.SESSION_SECRET, 
-  resave:false,
-  saveUninitialized: true,
-  cookie:{maxAge:1000*60*60*24,secure:false},
+app.use(session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  store: MongoStore.create({ mongoUrl: process.env.MONGO_URI }),
+  cookie: { maxAge: 1000 * 60 * 60 * 24, secure: process.env.NODE_ENV === 'production' },
 }));
 
 // // // // flash middleware // // // //
