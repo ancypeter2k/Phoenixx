@@ -1,7 +1,16 @@
 import productModel from "../../models/product.models.js"
 import categoryModel from "../../models/category.models.js"
 import cloudinary from "../../config/cloudinary.js"
-import fs from "fs"
+
+const uploadToCloudinary = (file, folder) => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream({ folder, use_filename: true }, (err, result) => {
+      if (err) reject(err);
+      else resolve(result);
+    });
+    stream.end(file.buffer);
+  });
+};
 
 // //  //  //   //  //          GET PRODUCT LIST PAGE  //  //  //  //  //  //  //
 const getProduct=async(req,res)=>{
@@ -124,10 +133,7 @@ const postAddProduct = async (req, res) => {
     // Upload each image to Cloudinary
     const imageUrls = [];
     for (let file of files) {
-      const result = await cloudinary.uploader.upload(file.path, {
-        folder: "Products",
-        use_filename: true,
-      });
+      const result = await uploadToCloudinary(file, "Products");
       imageUrls.push(result.secure_url);
     }
     console.log("Image:",imageUrls.length)
@@ -152,13 +158,6 @@ const postAddProduct = async (req, res) => {
   } catch (error) {
     console.error("Error adding product:", error);
     res.status(500).send('Error adding product');
-  } finally {
-    // Clean up the local uploaded files after uploading to Cloudinary
-    files.forEach(file => {
-      if(file.path && fs.existsSync(file.path)) {
-        fs.unlinkSync(file.path)
-      }
-    });
   }
 };
 
@@ -302,10 +301,7 @@ const postEditProduct = async (req, res) => {
 
     if (files && files.length > 0) {
       for (let file of files) {
-        const result = await cloudinary.uploader.upload(file.path, {
-          folder: "Products",
-          use_filename: true,
-        });
+        const result = await uploadToCloudinary(file, "Products");
         updatedImages.push(result.secure_url);
       }
     }
@@ -323,13 +319,6 @@ const postEditProduct = async (req, res) => {
   } catch (error) {
     console.error("Error updating product:", error);
     res.status(500).send("Internal server error");
-  } finally {
-    // Clean up the local uploaded files
-    files.forEach(file => {
-      if (file.path && fs.existsSync(file.path)) {
-        fs.unlinkSync(file.path);
-      }
-    });
   }
 };
 

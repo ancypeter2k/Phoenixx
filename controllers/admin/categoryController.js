@@ -1,7 +1,16 @@
 import categoryModel from "../../models/category.models.js";
-import fs from 'fs'
 import cloudinary from '../../config/cloudinary.js'
 import mongoose from 'mongoose'
+
+const uploadToCloudinary = (file, folder) => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream({ folder, use_filename: true }, (err, result) => {
+      if (err) reject(err);
+      else resolve(result);
+    });
+    stream.end(file.buffer);
+  });
+};
 
 // //  //  //   //  //          GET CATEGORY PAGE   //  //  //  //  //  //  //
 
@@ -63,10 +72,7 @@ const file = req.file
     return res.redirect('/admin/addCategory')
   }
   
-const result=await cloudinary.uploader.upload(req.file.path,{
-  folder:'Category',
-  use_filename:true
-})
+const result = await uploadToCloudinary(req.file, 'Category')
 
  await categoryModel.create({
     name:name.trim(),
@@ -78,10 +84,6 @@ const result=await cloudinary.uploader.upload(req.file.path,{
     console.log(error);
     res.status(500).send("Internal server error in add category")
 
-  } finally {
-    if(file && fs.existsSync(file.path)) {
-      fs.unlinkSync(file.path)
-    }
   }
   }
 
@@ -156,10 +158,7 @@ const postEditCategory = async (req, res) => {
     // Handle image upload or removal
     if (file) {
       // New image uploaded
-      const result = await cloudinary.uploader.upload(file.path, {
-        folder: "Category Image",
-        use_filename: true
-      });
+      const result = await uploadToCloudinary(file, 'Category Image');
       categoryData.image = result.secure_url;
     } else if (!existingImage) {
      
@@ -177,11 +176,6 @@ const postEditCategory = async (req, res) => {
   } catch (error) {
     console.error("Error updating category:", error);
     res.status(500).send("Internal server error in edit category")
-  } finally {
-    // Clean up the uploaded file if it exists
-    if (file && fs.existsSync(file.path)) {
-      fs.unlinkSync(file.path);
-    }
   }
 };
 
