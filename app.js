@@ -17,13 +17,7 @@ import passport from './config/passport.js';
 dotenv.config();
 
 // // // // Database connection // // // //
-let dbError = null;
-try {
-  await connectDB();
-} catch(e) {
-  dbError = e.message;
-  console.error('DB connection failed:', e.message);
-}
+await connectDB();
 
 // // // // Initialize Express app // // // //
 const app  = express()
@@ -38,7 +32,7 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 // // // // Set template engine // // // //
-app.set('view engine','ejs');                                                              
+app.set('view engine','ejs');
 app.set('views',path.join(__dirname,'views'));
 
 // // // // Middleware // // // //
@@ -74,24 +68,12 @@ app.use((req,res,next)=>{
 
 app.use((req, res, next) => {
   res.locals.flashMessage = req.session.flashMessage;
-  delete req.session.flashMessage; 
+  delete req.session.flashMessage;
   next();
 });
 
 app.use(passport.initialize())
 app.use(passport.session())
-
-// health check (remove after debugging)
-import mongoose from 'mongoose';
-app.get('/healthz', (req, res) => {
-  res.json({
-    mongoState: mongoose.connection.readyState,
-    mongoUri: process.env.MONGO_URI ? 'set' : 'missing',
-    sessionSecret: process.env.SESSION_SECRET ? 'set' : 'missing',
-    nodeEnv: process.env.NODE_ENV,
-    dbError,
-  });
-});
 
 // // // // routes // // // //
 app.use('/admin',adminRoutes);
@@ -106,7 +88,7 @@ app.use('*', (req, res)=>{
 // // // // 500 Error // // // //
 app.use((err, req, res, next) => {
   console.error('App Error:', err.message, err.stack);
-  res.status(500).send(`Error: ${err.message}`);
+  res.status(500).render('user/500');
 });
 
 export default app
