@@ -9,6 +9,10 @@ import connectDB from '../config/db.js';
 import flash from 'connect-flash';
 import morgan from 'morgan';
 import nocache from 'nocache';
+import passport from '../config/passport.js';
+import adminRoutes from '../routes/adminRoutes.js';
+import userRouter from '../routes/userRoutes.js';
+import googleAuthRouter from '../routes/googleAuthRoutes.js';
 
 dotenv.config();
 connectDB();
@@ -37,9 +41,24 @@ app.use(session({
 }));
 
 app.use(flash());
+app.use((req, res, next) => {
+  res.locals.success = req.flash('success');
+  res.locals.error = req.flash('error');
+  next();
+});
 
-app.get('*', (req, res) => {
-  res.send('OK - all middleware loaded');
+app.use(passport.initialize());
+app.use(passport.session());
+
+app.use('/admin', adminRoutes);
+app.use('/', userRouter);
+app.use('/', googleAuthRouter);
+
+app.use('*', (req, res) => res.render('user/404'));
+
+app.use((err, req, res, next) => {
+  console.error('Error:', err.message);
+  res.status(500).send(`Error: ${err.message}`);
 });
 
 export default app;
