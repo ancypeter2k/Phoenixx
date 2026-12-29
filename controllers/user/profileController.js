@@ -1,6 +1,6 @@
 import userModel from '../../models/User.js'
 import addressModel from "../../models/address.js"
-import bcrypt from 'bcrypt'
+import bcrypt from 'bcryptjs'
 
 //^ //  //  //   //  //          GET PROFILE PAGE   //  //  //  //  //  //  //
 
