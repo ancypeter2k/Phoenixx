@@ -4,7 +4,9 @@
   "description": "PHOENIX WATCHES",
   "main": "server.js",
   "type": "module",
-  "engines": { "node": "18.x" },
+  "engines": {
+    "node": "20.x"
+  },
   "scripts": {
     "start": "nodemon server.js",
     "dev": "concurrently \"nodemon server.js\" \"npx tailwindcss -i ./src/styles.css -o ./public/css/output.css --watch\""
@@ -44,7 +46,6 @@
     "pdfkit": "^0.15.1",
     "postcss": "^8.4.47",
     "razorpay": "^2.9.5",
-    "tailwind": "^4.0.0",
     "tailwind-scrollbar-hide": "^1.1.7",
     "tailwindcss": "^3.4.14",
     "uuid": "^10.0.0",
