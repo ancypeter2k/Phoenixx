@@ -75,6 +75,17 @@ app.use((req, res, next) => {
 app.use(passport.initialize())
 app.use(passport.session())
 
+// health check (remove after debugging)
+import mongoose from 'mongoose';
+app.get('/healthz', (req, res) => {
+  res.json({
+    mongoState: mongoose.connection.readyState,
+    mongoUri: process.env.MONGO_URI ? 'set' : 'missing',
+    sessionSecret: process.env.SESSION_SECRET ? 'set' : 'missing',
+    nodeEnv: process.env.NODE_ENV,
+  });
+});
+
 // // // // routes // // // //
 app.use('/admin',adminRoutes);
 app.use('/',userRouter);
