@@ -17,7 +17,7 @@ import passport from './config/passport.js';
 dotenv.config();
 
 // // // // Database connection // // // //
-connectDB();
+await connectDB();
 
 // // // // Initialize Express app // // // //
 const app  = express()
