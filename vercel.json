@@ -2,15 +2,26 @@
   "version": 2,
   "builds": [
     {
-      "src": "api/index.js",
+      "src": "app.js",
       "use": "@vercel/node",
-      "config": { "includeFiles": ["views/**", "public/**"] }
+      "config": {
+        "includeFiles": [
+          "views/**",
+          "public/**",
+          "controllers/**",
+          "routes/**",
+          "models/**",
+          "config/**",
+          "middleware/**",
+          "utils/**"
+        ]
+      }
     }
   ],
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "api/index.js"
+      "dest": "app.js"
     }
   ]
 }
