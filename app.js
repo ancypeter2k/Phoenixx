@@ -17,7 +17,13 @@ import passport from './config/passport.js';
 dotenv.config();
 
 // // // // Database connection // // // //
-await connectDB();
+let dbError = null;
+try {
+  await connectDB();
+} catch(e) {
+  dbError = e.message;
+  console.error('DB connection failed:', e.message);
+}
 
 // // // // Initialize Express app // // // //
 const app  = express()
@@ -83,6 +89,7 @@ app.get('/healthz', (req, res) => {
     mongoUri: process.env.MONGO_URI ? 'set' : 'missing',
     sessionSecret: process.env.SESSION_SECRET ? 'set' : 'missing',
     nodeEnv: process.env.NODE_ENV,
+    dbError,
   });
 });
 
