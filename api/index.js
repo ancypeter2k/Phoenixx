@@ -1,17 +1,9 @@
-let app;
-let initError;
+import express from 'express';
 
-try {
-  const mod = await import('../app.js');
-  app = mod.default;
-} catch (err) {
-  initError = err;
-}
+const app = express();
 
-export default function handler(req, res) {
-  if (initError) {
-    res.status(500).send(`Startup Error: ${initError.message}\n\n${initError.stack}`);
-    return;
-  }
-  app(req, res);
-}
+app.get('*', (req, res) => {
+  res.send('OK - basic express works');
+});
+
+export default app;
