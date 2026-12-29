@@ -86,8 +86,9 @@ app.use('*', (req, res)=>{
 });
 
 // // // // 500 Error // // // //
-app.use('./500', (req, res) => {
-  res.status(500).render('user/500');// Catch-all for unmatched routes
+app.use((err, req, res, next) => {
+  console.error('App Error:', err.message, err.stack);
+  res.status(500).send(`Error: ${err.message}`);
 });
 
 export default app
